@@ -35,7 +35,8 @@
           <span id="badgeTide" class="tide-badge tide-ebb">EBB &darr;</span>
         </div>
 
-        <button id="btnOpenGuide" class="btn">Model &amp; Lab Guide</button>
+        <button id="btnUnverifiedBadge" class="unverified-pill" title="Click to review model limitations &amp; assumptions">&#9888; Unverified Model</button>
+        <button id="btnOpenGuide" class="btn">Welcome &amp; Model Info</button>
       </div>
     </header>
 
@@ -317,55 +318,140 @@
     </div>
   </div>
 
-  <!-- Model & Lab Guide Modal -->
-  <div id="guideModal" class="modal-backdrop">
-    <div class="modal-content">
-      <div class="modal-header">
+  <!-- Full-Screen Welcome, Disclaimer, Equations & Exploration Page -->
+  <div id="welcomeScreen" class="welcome-overlay open" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <div class="welcome-container">
+
+      <!-- Hero Header -->
+      <header class="welcome-hero">
         <div>
-          <h2 style="font-size:17px; color:#fff;">Governing Equations &amp; Undergraduate Lab Guide</h2>
-          <div style="font-size:11.5px; color:var(--text-secondary);">Delaware River Tidal Freshwater Reach (Trenton RM 133.4 &rarr; Philadelphia RM 100.0)</div>
+          <span class="welcome-kicker">Undergraduate Environmental &amp; Hydraulic Engineering Lab</span>
+          <h1 id="welcomeTitle" class="welcome-title">Delaware River Stream Flow &amp; Pollutant Transport Simulator</h1>
+          <p class="welcome-lead">
+            An interactive 2D advection&ndash;dispersion teaching tool modeling conservative and decaying point-source plumes
+            from <strong>Trenton, NJ (RM 133.4, USGS 01463500)</strong> to <strong>Philadelphia, PA (RM 100.0, Ben Franklin Bridge)</strong>.
+          </p>
         </div>
-        <button id="btnCloseGuide" class="btn btn-sm">&times; Close</button>
+        <button id="btnEnterSimTop" class="btn-enter">Enter Simulator &rarr;</button>
+      </header>
+
+      <!-- Prominent Unverified Model Disclaimer -->
+      <section class="disclaimer-banner" aria-label="Unverified Model Disclaimer">
+        <div class="disclaimer-title">
+          <span>&#9888;</span>
+          <span>Important Notice: Unverified Educational Model &mdash; Not for Real-World Forecasting</span>
+        </div>
+        <p>
+          This simulator is an <strong>unverified, idealized educational model</strong> built strictly to help undergraduate
+          engineering students develop intuition for 2D advection, longitudinal dispersion, transverse mixing, and tidal reversal.
+          It has <strong>not</strong> been calibrated or validated against field dye-tracer studies or USGS/DRBC monitoring data,
+          and must <strong>never</strong> be used for emergency spill response, drinking-water operations, or regulatory compliance.
+        </p>
+        <p style="margin-bottom:4px;">
+          In particular, this model intentionally <strong>leaves out significant real-world physical variables</strong>, including:
+        </p>
+        <div class="disclaimer-grid">
+          <div class="disclaimer-item">
+            <strong>Feeder Streams &amp; Tributaries</strong>
+            <span>Omits lateral inflows, dilution, and momentum from major tributaries along the reach (e.g., Assunpink Creek, Crosswicks Creek, Neshaminy Creek, Rancocas Creek, Pennypack Creek, and Cooper River) as well as urban stormwater runoff.</span>
+          </div>
+          <div class="disclaimer-item">
+            <strong>Water Withdrawals &amp; Discharges</strong>
+            <span>Omits municipal drinking-water intakes (such as Philadelphia&rsquo;s Baxter Water Intake at Torresdale), industrial cooling-water withdrawals, and municipal/industrial wastewater outfalls that alter local flow and mass balance.</span>
+          </div>
+          <div class="disclaimer-item">
+            <strong>River Profile &amp; Bathymetry Variations</strong>
+            <span>Replaces the complex real bathymetry&mdash;dredged 40&ndash;45 ft shipping channel vs. shallow shoals, mid-river islands (Newbold, Burlington, Petty Islands), bridge piers, wing dams, bend-induced helical currents, and variable bed roughness&mdash;with a smooth rectangular cross-section.</span>
+          </div>
+        </div>
+        <p style="margin-top:10px; margin-bottom:0; font-size:12px; color:#fde68a;">
+          Additional omitted effects include 3D vertical stratification, wind-driven surface currents, buoyant/dense plume dynamics, sediment sorption/resuspension, and spring&ndash;neap tidal harmonics beyond the single M2 constituent.
+        </p>
+      </section>
+
+      <!-- Modeling Assumptions & Governing Equations -->
+      <div class="welcome-two-col">
+        <section class="welcome-section">
+          <h2>1. Key Modeling Assumptions</h2>
+          <ul>
+            <li><strong>Vertically Well-Mixed (2D Depth-Averaged):</strong> Pollutants are assumed to mix rapidly over the water depth <em>H</em>, so concentration varies longitudinally (<em>x</em>), transversely across the width (<em>&eta;</em>), and over time (<em>t</em>).</li>
+            <li><strong>Idealized Channel Geometry:</strong> Cross-sections are approximated as rectangular with smoothly interpolated width <em>W(x)</em> (~310 m at Trenton to ~850 m at Philadelphia) and mean depth <em>H(x)</em> (~2.2 m to ~11.5 m), ignoring islands, shoals, and dredged navigation cuts.</li>
+            <li><strong>Single Upstream Inflow:</strong> All freshwater enters at Trenton (RM 133.4) following the user&rsquo;s flow schedule <em>Q(t)</em>; no tributary inflows or water withdrawals occur downstream.</li>
+            <li><strong>Kinematic M2 Tidal Forcing:</strong> When tides are enabled, a sinusoidal M2 semi-diurnal current (<em>T</em> = 12.42 hr) with linear upstream amplitude attenuation and a ~2.4 hr phase lag is superimposed on the freshwater velocity (full 1D/2D Saint-Venant momentum is not solved).</li>
+            <li><strong>Prescribed Velocity Shear &amp; Friction:</strong> Flow is faster in the center thalweg and slower along the banks via a normalized parabolic profile <em>&psi;(&eta;)</em>, with uniform Manning&rsquo;s roughness <em>n</em> = 0.025 and empirical Fischer mixing coefficients.</li>
+            <li><strong>Passive, Neutrally Buoyant Tracer:</strong> Pollutants follow the water without altering density, either conservatively (<em>k</em> = 0) or with simple first-order decay (<em>k</em> &gt; 0).</li>
+          </ul>
+        </section>
+
+        <section class="welcome-section">
+          <h2>2. Governing Equations Used</h2>
+          <p>
+            Transport is solved in river-fitted curvilinear coordinates: longitudinal distance <strong>x &isin; [0, 53.75 km]</strong> from Trenton
+            and normalized transverse position <strong>&eta; = y / W(x) &isin; [0, 1]</strong> (PA Bank = 0, NJ Bank = 1):
+          </p>
+          <div class="eq-box">
+            &part;(A&middot;C)/&part;t + &part;(Q<sub>eff</sub>&middot;&psi;(&eta;)&middot;C)/&part;x =<br />
+            &nbsp;&nbsp;&part;/&part;x [A&middot;E<sub>L</sub>&middot;&part;C/&part;x] + (A/W&sup2;)&middot;&part;/&part;&eta; [E<sub>T</sub>&middot;&part;C/&part;&eta;] &minus; k&middot;A&middot;C + S(x,&eta;,t)
+          </div>
+          <ul>
+            <li><strong>Effective Velocity:</strong> <code>U(x,t) = Q(t)/A(x,t) + U<sub>tide,max</sub>&middot;f<sub>tide</sub>(x)&middot;sin(&omega;t + &phi;<sub>0</sub> &minus; &phi;<sub>lag</sub>(x))</code>, where <code>&omega; = 2&pi; / 12.42 hr</code>.</li>
+            <li><strong>Shear Velocity (Manning):</strong> <code>u<sub>*</sub> = &radic;g &middot; n &middot; |U| / H<sup>1/6</sup></code> (with <em>n</em> = 0.025).</li>
+            <li><strong>Fischer Mixing Coefficients:</strong> Transverse mixing <code>E<sub>T</sub> = &alpha;<sub>T</sub> H u<sub>*</sub></code> (default &alpha;<sub>T</sub> = 0.60) and longitudinal dispersion <code>E<sub>L</sub> = &alpha;<sub>L</sub> H u<sub>*</sub></code> (default &alpha;<sub>L</sub> = 25).</li>
+            <li><strong>Transverse Mixing Length (Diagnostic):</strong> <code>L<sub>m</sub> &approx; 0.4&middot;U&middot;W&sup2;/E<sub>T</sub></code> (bank release) or <code>0.1&middot;U&middot;W&sup2;/E<sub>T</sub></code> (centerline release).</li>
+            <li><strong>Numerical Method:</strong> Conservative finite-volume grid (180 &times; 21 cells) with 2nd-order <strong>Van Leer TVD</strong> advection (handles ebb &amp; flood reversal without oscillations), unconditionally stable implicit <strong>Thomas tridiagonal</strong> transverse diffusion, and zero-flux riverbank boundaries.</li>
+          </ul>
+        </section>
       </div>
-      <div class="modal-body">
-        <h3>1. 2D Depth-Averaged Advection-Dispersion Equation</h3>
-        <p>
-          The simulator solves the conservative 2D depth-averaged mass transport equation in river-fitted curvilinear coordinates
-          (longitudinal distance <strong>x</strong> from Trenton and normalized transverse coordinate <strong>&eta; = y / W(x)</strong> from PA bank &eta;=0 to NJ bank &eta;=1):
-        </p>
-        <div class="eq-box">
-          &part;(A&middot;C)/&part;t + &part;(Q<sub>eff</sub>&middot;&psi;(&eta;)&middot;C)/&part;x = &part;/&part;x [A&middot;E<sub>L</sub>&middot;&part;C/&part;x] + (A/W&sup2;)&middot;&part;/&part;&eta; [E<sub>T</sub>&middot;&part;C/&part;&eta;] &minus; k&middot;A&middot;C + S(x,&eta;,t)
+
+      <!-- How to Explore -->
+      <section class="welcome-section">
+        <h2>3. How to Explore the Simulator</h2>
+        <div class="explore-grid">
+          <div class="explore-step">
+            <span class="explore-num">1</span>
+            <strong>Shape the Flow Schedule</strong>
+            <p>Choose a USGS Trenton preset (Drought, Annual Mean, Storm Hydrograph, Dam Pulse, Flood) or drag points directly on the hydrograph (1,500&ndash;80,000 cfs). Double-click to add points; right-click to delete.</p>
+          </div>
+          <div class="explore-step">
+            <span class="explore-num">2</span>
+            <strong>Toggle Tides On / Off</strong>
+            <p>Turn M2 tidal forcing ON or OFF at any time to compare unidirectional river advection against estuarine ebb/flood flow reversal (watch the flow arrows turn amber when reversing upstream).</p>
+          </div>
+          <div class="explore-step">
+            <span class="explore-num">3</span>
+            <strong>Place &amp; Release a Source</strong>
+            <p>Click or drag the red Source pin anywhere along the river and across the banks (PA Bank, Center, NJ Bank). Trigger an Instantaneous Spill (slug) or switch to a Continuous Outfall.</p>
+          </div>
+          <div class="explore-step">
+            <span class="explore-num">4</span>
+            <strong>Inspect 2D Mixing Plots</strong>
+            <p>Drag the green Monitoring Probe (or snap to Baxter Intake / Bristol / Phila) to watch live Longitudinal <em>C(x,t)</em>, Cross-River <em>C(y)</em>, and Breakthrough <em>C(t)</em> curves update together.</p>
+          </div>
         </div>
-        <ul>
-          <li><strong>Advection (Van Leer TVD):</strong> 2nd-order flux-limited finite volume scheme that conserves mass and cleanly handles upstream flow reversal during flood tides.</li>
-          <li><strong>Transverse Shear &psi;(&eta;):</strong> Parabolic velocity profile (faster in center thalweg, slower near banks) creating natural longitudinal shear stretching.</li>
-          <li><strong>Dispersion (Fischer et al., 1979):</strong> Shear velocity u<sub>*</sub> = &radic;g &middot; n &middot; |U| / H<sup>1/6</sup> (Manning n = 0.025); transverse mixing E<sub>T</sub> = &alpha;<sub>T</sub> H u<sub>*</sub>; longitudinal dispersion E<sub>L</sub> = &alpha;<sub>L</sub> H u<sub>*</sub>.</li>
-          <li><strong>Transverse Mixing Length:</strong> L<sub>m</sub> &approx; 0.4&middot;U&middot;W&sup2;/E<sub>T</sub> for a bank release (or 0.1&middot;U&middot;W&sup2;/E<sub>T</sub> for a centerline release).</li>
-        </ul>
 
-        <h3>2. Delaware River Hydrology &amp; Tides</h3>
-        <p>
-          Below the head of tide at Trenton Falls (RM 133.4, USGS 01463500), the Delaware River is a <strong>tidal freshwater estuary</strong>
-          widening from ~310 m at Trenton to ~850 m at Philadelphia, with depths deepening from ~2.2 m to ~11.5 m in the navigation channel.
-          When M2 tides (period 12.42 hr) are enabled at low freshwater discharge, flood tides reverse the current upstream, causing pollutants to oscillate back and forth while spreading longitudinally.
-        </p>
-
-        <h3>3. Suggested Undergraduate Lab Exercises</h3>
+        <h3 style="font-size:13px; color:#fff; margin-bottom:6px;">Suggested Undergraduate Lab Experiments</h3>
         <ol>
           <li>
-            <strong>PA Bank vs. NJ Bank Spill &amp; the Baxter Water Intake:</strong>
-            Set steady mean flow (11,500 cfs), snap the probe to <em>Baxter Intake (RM 110.3, PA Bank)</em>, and drop a 500 kg slug at <em>Bristol/Burlington (RM 117.8)</em> on the <strong>PA Bank</strong>. Note the peak concentration in the breakthrough curve. Reset and repeat from the <strong>NJ Bank</strong> at the same milepost. Compare the transverse profile C(y) at RM 110.3!
+            <strong>PA Bank vs. NJ Bank Spill &amp; Baxter Water Intake:</strong>
+            Under <em>Steady Annual Mean (11,500 cfs)</em>, snap the probe to <em>Baxter Intake (RM 110.3, PA Bank)</em> and drop a 500 kg slug at <em>Bristol/Burlington (RM 117.8)</em> on the <strong>PA Bank</strong>. Record the peak concentration in the breakthrough curve, then Reset and repeat from the <strong>NJ Bank</strong> at the same milepost. Compare the cross-river profile <em>C(y)</em>!
           </li>
           <li>
             <strong>Tidal Sloshing vs. Unidirectional Flow:</strong>
-            Select <em>Low Flow / Drought (2,500 cfs)</em>, drop a slug at RM 123.5 (Florence), and watch the breakthrough curve at Baxter Intake with <strong>Tides ON</strong> vs. <strong>Tides OFF</strong>. Observe the multi-peak tidal oscillations and longer residence time.
+            Select <em>Low Flow / Drought (2,500 cfs)</em>, drop a slug at Florence (RM 123.5), and compare the breakthrough curve at Baxter Intake with <strong>Tides ON</strong> vs. <strong>Tides OFF</strong> to observe multi-peak tidal oscillations and extended residence time.
           </li>
           <li>
             <strong>Storm Hydrograph Flushing:</strong>
-            Select the <em>Storm Hydrograph (5k &rarr; 55k cfs)</em> or drag the flow schedule points yourself. Drop a slug before the storm wave arrives and observe how the rising limb rapidly flushes the plume past Philadelphia and suppresses tidal reversal.
+            Select <em>Storm Hydrograph (5k &rarr; 55k cfs)</em>, drop a slug before the storm rises, and watch how the rising limb overwhelms flood-tide reversal and rapidly flushes the plume past Philadelphia.
           </li>
         </ol>
+      </section>
+
+      <!-- Bottom CTA Footer -->
+      <div class="welcome-footer">
+        <span class="welcome-footer-note">You can reopen this Welcome, Disclaimer &amp; Equations page anytime via <strong>Welcome &amp; Model Info</strong> in the top bar.</span>
+        <button id="btnEnterSimBottom" class="btn-enter">I Understand &mdash; Enter Simulator &rarr;</button>
       </div>
+
     </div>
   </div>
 

@@ -9,7 +9,9 @@
 
   // UI state
   const ui = {
-    playing: true,
+    playing: false, // starts paused while Welcome Page is shown
+    hasEntered: false,
+    wasPlayingBeforeWelcome: false,
     speedHrPerSec: 1.5,
     mapTool: "source", // "source" | "probe"
     logColor: true,
@@ -102,8 +104,10 @@
     txtTransverseTitle: document.getElementById("txtTransverseTitle"),
 
     btnOpenGuide: document.getElementById("btnOpenGuide"),
-    btnCloseGuide: document.getElementById("btnCloseGuide"),
-    guideModal: document.getElementById("guideModal")
+    btnUnverifiedBadge: document.getElementById("btnUnverifiedBadge"),
+    welcomeScreen: document.getElementById("welcomeScreen"),
+    btnEnterSimTop: document.getElementById("btnEnterSimTop"),
+    btnEnterSimBottom: document.getElementById("btnEnterSimBottom")
   };
 
   // =========================================================================
@@ -1263,12 +1267,35 @@
     renderAll();
   });
 
-  // Modal
-  el.btnOpenGuide.addEventListener("click", () => el.guideModal.classList.add("open"));
-  el.btnCloseGuide.addEventListener("click", () => el.guideModal.classList.remove("open"));
-  el.guideModal.addEventListener("click", (e) => {
-    if (e.target === el.guideModal) el.guideModal.classList.remove("open");
-  });
+  // Welcome & Model Info Page
+  function openWelcomeScreen() {
+    ui.wasPlayingBeforeWelcome = ui.playing;
+    ui.playing = false;
+    updatePlayButton();
+    if (ui.hasEntered) {
+      el.btnEnterSimTop.innerHTML = "Return to Simulator &rarr;";
+      el.btnEnterSimBottom.innerHTML = "Return to Simulator &rarr;";
+    }
+    el.welcomeScreen.scrollTop = 0;
+    el.welcomeScreen.classList.add("open");
+  }
+
+  function closeWelcomeScreen() {
+    el.welcomeScreen.classList.remove("open");
+    if (!ui.hasEntered) {
+      ui.hasEntered = true;
+      ui.playing = true;
+    } else {
+      ui.playing = ui.wasPlayingBeforeWelcome;
+    }
+    updatePlayButton();
+    renderAll();
+  }
+
+  el.btnOpenGuide.addEventListener("click", openWelcomeScreen);
+  el.btnUnverifiedBadge.addEventListener("click", openWelcomeScreen);
+  el.btnEnterSimTop.addEventListener("click", closeWelcomeScreen);
+  el.btnEnterSimBottom.addEventListener("click", closeWelcomeScreen);
 
   // =========================================================================
   // Direct Mouse Interaction on River Map

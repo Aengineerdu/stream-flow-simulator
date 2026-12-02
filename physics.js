@@ -260,7 +260,16 @@ class DelawareRiverSimulator {
       const dHFlow = stageFactor * (1.35 * (1 - 0.65 * s));
       const h = Math.max(1.2, this.depth0[i] + dHFlow + dHTide);
 
+      const prevArea = this.area[i];
       const area = w * h;
+      if (prevArea > 0 && Math.abs(area - prevArea) > 1e-9) {
+        // Preserve total pollutant mass M = A * dx * dEta * C as water stage rises or falls
+        const scale = prevArea / area;
+        const base = i * this.ny;
+        for (let j = 0; j < this.ny; j++) {
+          this.C[base + j] *= scale;
+        }
+      }
       const uFresh = qFreshCms / area;
 
       // Tidal velocity (+ = ebb/downstream, - = flood/upstream)
@@ -477,15 +486,13 @@ class DelawareRiverSimulator {
       // Track mass leaving domain (grams = flux[g/s] * dt)
       massOutStepGrams += (fluxAdv[nx] + fluxDiff[nx] - (fluxAdv[0] + fluxDiff[0])) * dt;
 
-      // Continuity-consistent finite-volume update:
-      // dC/dt = (1/V) * [ (F_adv,i - F_adv,i+1) - C_i*(q_i - q_{i+1}) + (F_diff,i - F_diff,i+1) ]
-      // Preserves exact constant-field invariance even when tidal Q(x,t) varies along x.
+      // Exact mass-conserving finite-volume update:
+      // d(V*C)/dt = (F_adv,i - F_adv,i+1) + (F_diff,i - F_diff,i+1)
       for (let i = 0; i < nx; i++) {
         const vol = this.area[i] * dx * dEta;
         const cCurr = C[i * ny + j];
-        const netAdv = (fluxAdv[i] - fluxAdv[i + 1]) - cCurr * (qLaneArr[i] - qLaneArr[i + 1]);
-        const netDiff = fluxDiff[i] - fluxDiff[i + 1];
-        const cVal = cCurr + (dt / vol) * (netAdv + netDiff);
+        const netFlux = (fluxAdv[i] - fluxAdv[i + 1]) + (fluxDiff[i] - fluxDiff[i + 1]);
+        const cVal = cCurr + (dt / vol) * netFlux;
         CNext[i * ny + j] = cVal > 0 ? cVal : 0;
       }
     }
